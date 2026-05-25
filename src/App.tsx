@@ -134,27 +134,66 @@ export default function App() {
               className="space-y-12"
             >
               {!result ? (
-                <div className="space-y-12">
-                  <div className="text-center max-w-2xl mx-auto space-y-4 font-sans">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  {/* Left Column: Left-aligned Title, Badge & Explanation */}
+                  <div className="lg:col-span-5 space-y-6 text-left">
                     <div className="inline-flex items-center gap-2 px-3 py-1 bg-entel-blue-50 text-entel-blue-600 rounded-andino-rounded text-xs font-bold border border-entel-blue-100 italic-none">
                       <Sparkles size={12} />
                       AI-Powered Strategy
                     </div>
-                    <h2 className="text-4xl font-extrabold text-neutral-9 tracking-tight lg:text-5xl">
+                    <h2 className="text-4xl font-extrabold text-neutral-9 tracking-tight lg:text-5xl leading-tight">
                       Transforma tus <span className="text-entel-blue-500">HU</span> en planes accionables.
                     </h2>
-                    <p className="text-neutral-7 text-lg font-medium leading-relaxed">
-                      Ingresa tu historia de usuario y restricciones de tiempo. El sistema generará una propuesta estratégica de UX Research alineada con el modelo operativo oficial.
+                    <p className="text-neutral-7 text-base lg:text-lg font-medium leading-relaxed">
+                      Ingresa tu historia de usuario y restricciones de tiempo. El sistema generará una propuesta estratégica de UX Research alineada con el modelo operativo oficial de Entel.
                     </p>
+
+                    {/* Desktop Guidance Checklist */}
+                    <div className="pt-8 border-t border-neutral-2 hidden lg:block space-y-5">
+                      <h4 className="text-xs font-black uppercase tracking-widest text-neutral-4">Beneficios Clave</h4>
+                      
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-entel-blue-50 text-entel-blue-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">
+                          ✓
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-neutral-8">Sin Fórmulas Genéricas</p>
+                          <p className="text-xs font-semibold text-neutral-5 mt-0.5">Selecciona el método preciso basado en riesgos del negocio.</p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-entel-blue-50 text-entel-blue-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">
+                          ✓
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-neutral-8">Metodología Oficial</p>
+                          <p className="text-xs font-semibold text-neutral-5 mt-0.5">Alineado al Modelo de Operación del Chapter UXR de Entel.</p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-entel-blue-50 text-entel-blue-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">
+                          ✓
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-neutral-8">Tiempos y Esfuerzos</p>
+                          <p className="text-xs font-semibold text-neutral-5 mt-0.5">Visualiza el calendario estimado según la cantidad de sprints indicados.</p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <UXRForm onSubmit={handleSubmit} isLoading={isLoading} />
-                  
-                  {error && (
-                    <div className="max-w-2xl mx-auto p-4 bg-error-light border border-rose-200 text-error-base rounded-andino-medium flex items-center gap-3 font-semibold">
-                      <Search size={18} /> {error}
-                    </div>
-                  )}
+                  {/* Right Column: Interactive Tool Form with Inputs */}
+                  <div className="lg:col-span-7 space-y-6">
+                    <UXRForm onSubmit={handleSubmit} isLoading={isLoading} />
+                    
+                    {error && (
+                      <div className="p-4 bg-error-light border border-rose-200 text-error-base rounded-andino-medium flex items-center gap-3 font-semibold">
+                        <Search size={18} /> {error}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <UXRPlanResult plan={result} />

@@ -90,7 +90,7 @@ export const UXRForm: React.FC<UXRFormProps> = ({ onSubmit, isLoading }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="space-y-6 max-w-2xl mx-auto bg-neutral-0 p-8 rounded-andino-medium shadow-m border border-neutral-2"
+      className="space-y-6 w-full bg-neutral-0 p-8 rounded-andino-medium shadow-m border border-neutral-2"
     >
       <div className="space-y-2">
         <label className="flex items-center gap-2 text-sm font-semibold text-neutral-8">
