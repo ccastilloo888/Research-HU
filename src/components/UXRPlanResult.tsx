@@ -14,10 +14,106 @@ interface UXRPlanResultProps {
 export const UXRPlanResult: React.FC<UXRPlanResultProps> = ({ plan }) => {
   const { strategicSummary, recommendedPlan, timeline, scenarios } = plan;
 
+  const generateJiraText = () => {
+    let text = `======================================================================\n`;
+    text += `PLAN DE TRABAJO UX RESEARCH - INSUMO PARA JIRA\n`;
+    text += `======================================================================\n\n`;
+    
+    text += `INFORMACIÓN ESTRATÉGICA DEL PLAN DE PLANIFICACIÓN:\n`;
+    text += `- Enfoque Recomendado: ${strategicSummary.recommendedFocus}\n`;
+    text += `- Complejidad General: ${strategicSummary.complexity}\n`;
+    text += `- Interpretación del Contexto: ${strategicSummary.interpretation}\n`;
+    text += `- Duración Total Estimada: ${timeline.totalEstimated}\n\n`;
+
+    text += `======================================================================\n`;
+    text += `TAREAS PRINCIPALES Y SUBTAREAS INDEPENDIENTES PARA CREACIÓN EN JIRA:\n`;
+    text += `======================================================================\n\n`;
+
+    recommendedPlan.forEach((artifact, index) => {
+      text += `----------------------------------------------------------------------\n`;
+      text += `TAREA PRINCIPAL JIRA #${index + 1}\n`;
+      text += `----------------------------------------------------------------------\n`;
+      text += `TÍTULO: UXR - ${artifact.name}\n`;
+      text += `PRIORIDAD: ${artifact.priority}\n`;
+      text += `TIEMPO ESTIMADO DE LA TAREA: ${artifact.estimatedTime}\n`;
+      text += `OBJETIVO / JUSTIFICACIÓN: ${artifact.justification}\n`;
+      text += `DESCRIPCIÓN GENERAL DE LA HU:\n${artifact.description}\n`;
+      text += `RIESGO DE OMISIÓN:\n${artifact.omissionRisk}\n\n`;
+
+      text += `SUBTAREAS INDEPENDIENTES RECOMENDADAS PARA JIRA (COPIAR Y PEGAR):\n\n`;
+      
+      const subtasks = [
+        {
+          title: `Subtarea 1: Kickoff y Planificación de ${artifact.name}`,
+          desc: `Definir el alcance exacto, objetivos del negocio, hipótesis a validar y alinear expectativas con los integrantes clave de la célula (PO, Dev, UX UI).`,
+          time: `0.5 - 1 día`,
+          obj: `Establecer un entendimiento compartido y formalizar los objetivos y preguntas clave de investigación.`
+        },
+        {
+          title: `Subtarea 2: Reclutamiento y Filtro de Usuarios`,
+          desc: `Definir el perfil de usuarios de Entel a estudiar, redactar el screener o filtro de candidatos, contactar, confirmar la agenda de sesiones y agendar Incentivos/Beneficios.`,
+          time: `1 - 2 días`,
+          obj: `Asegurar la participación calificada del público objetivo sin desviaciones metodológicas.`
+        },
+        {
+          title: `Subtarea 3: Elaboración de Guiones, Pautas de Moderación y Testeos`,
+          desc: `Escribir el guion de entrevista paso a paso, diseñar las actividades de prueba (tareas, mockups) y configurar herramientas de monitoreo (Lookback, Maze, Surveys).`,
+          time: `1 - 2 días`,
+          obj: `Asegurar materiales estructurados que eliminen sesgos en el levantamiento.`
+        },
+        {
+          title: `Subtarea 4: Ejecución del Trabajo de Campo (Pruebas / Entrevistas)`,
+          desc: `Moderar y documentar las sesiones individuales con los usuarios participantes, capturando interacciones, barreras y comentarios espontáneos.`,
+          time: `2 - 4 días`,
+          obj: `Levantar información primaria cualitativa de primera fuente y comportamiento directo.`
+        },
+        {
+          title: `Subtarea 5: Análisis, Síntesis y Elaboración de Hallazgos (Insights)`,
+          desc: `Consolidar los hallazgos en matrices de análisis, extraer dolores recurrentes, insights calificados, patrones de interacción y oportunidades estratégicas.`,
+          time: `1 - 2 días`,
+          obj: `Traducir las observaciones de campo en planes de acción y recomendaciones accionables para la Célula y la HU.`
+        },
+        {
+          title: `Subtarea 6: Socialización y Traspaso de Resultados`,
+          desc: `Presentar el reporte ágil a los diseñadores, desarrolladores y Product Owner, y colaborar en el Roadmap/Sprint backlog para priorizar mejoras de diseño basadas en evidencia.`,
+          time: `0.5 días`,
+          obj: `Garantizar la transferencia de conocimiento e impulsar cambios tangibles centrados en el usuario dentro del backlog.`
+        }
+      ];
+
+      subtasks.forEach((subtask) => {
+        text += `- TÍTULO SUBTAREA: ${subtask.title}\n`;
+        text += `  [Descripción]: ${subtask.desc}\n`;
+        text += `  [Tiempo Estimado]: ${subtask.time}\n`;
+        text += `  [Objetivo Principal]: ${subtask.obj}\n\n`;
+      });
+      
+      text += `\n`;
+    });
+
+    text += `======================================================================\n`;
+    text += `FIN DEL DOCUMENTO - ELABORADO CON SATORI UXR PLANNER\n`;
+    text += `======================================================================\n`;
+    return text;
+  };
+
   const copyToClipboard = () => {
-    const text = JSON.stringify(plan, null, 2);
+    const text = generateJiraText();
     navigator.clipboard.writeText(text);
-    alert('Plan copiado al portapapeles');
+    alert('Plan de Jira copiado al portapapeles sin formato');
+  };
+
+  const downloadJiraDocument = () => {
+    const text = generateJiraText();
+    const blob = new Blob([text], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Plan_UXR_Insumo_Jira.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const getPriorityColor = (priority: string) => {
@@ -111,8 +207,8 @@ export const UXRPlanResult: React.FC<UXRPlanResultProps> = ({ plan }) => {
             <button onClick={copyToClipboard} className="flex items-center gap-2 px-4 py-2 bg-neutral-0 border border-neutral-2 rounded-andino-medium text-neutral-7 hover:bg-neutral-1 transition-colors text-sm font-bold cursor-pointer shadow-xs">
               <Copy size={16} /> Copiar
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-entel-blue-500 text-neutral-0 rounded-andino-medium hover:bg-entel-blue-600 transition-colors text-sm font-bold cursor-pointer shadow-m">
-              <Download size={16} /> Exportar como PDF
+            <button onClick={downloadJiraDocument} className="flex items-center gap-2 px-4 py-2 bg-entel-blue-500 text-neutral-0 rounded-andino-medium hover:bg-entel-blue-600 transition-colors text-sm font-bold cursor-pointer shadow-m">
+              <Download size={16} /> Exportar para Jira (Word)
             </button>
           </div>
         </div>

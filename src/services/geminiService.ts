@@ -2,7 +2,14 @@ import { GoogleGenAI } from "@google/genai";
 import { RESEARCH_FRAMEWORK } from "../data/researchFramework";
 import { UserInput, UXRPlanningResponse } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY || "",
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    }
+  }
+});
 
 export async function generateUXRPlan(input: UserInput): Promise<UXRPlanningResponse> {
   const systemPrompt = `
@@ -72,11 +79,13 @@ export async function generateUXRPlan(input: UserInput): Promise<UXRPlanningResp
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.5-flash",
       contents: userPrompt,
       config: {
         systemInstruction: systemPrompt,
         responseMimeType: "application/json",
+        temperature: 0.0,
+        seed: 42,
       }
     });
 

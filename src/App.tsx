@@ -42,37 +42,19 @@ export default function App() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4 self-start md:self-auto">
             <div className="flex items-center">
-              {/* Entel Brand SVG Logo: Official "entel)" wordmark from www.entel.cl */}
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 48" className="h-9 w-auto mr-2 shrink-0" aria-label="Entel Chile">
-                {/* Letters in Entel brand blue */}
-                <g fill="#0050FF">
-                  {/* e */}
-                  <g transform="translate(4, 0)">
-                    <path d="M 15 13 C 6.72 13 0 19.72 0 28 C 0 36.28 6.72 43 15 43 C 21.5 43 27 38.5 29 32 L 21.5 32 C 20.2 34.5 17.8 36 15 36 C 10.58 36 7 32.42 7 28 L 29.5 28 C 29.8 26.5 30 25.2 30 24 C 30 17.5 25 13 15 13 Z M 7 23 C 7.5 19.5 10.5 16.5 15 16.5 C 19.5 16.5 22.5 19.5 23 23 L 7 23 Z" />
-                  </g>
-                  {/* n */}
-                  <g transform="translate(36, 0)">
-                    <path d="M 0 13 L 7 13 L 7 18 C 8.8 14.5 12.5 13 16 13 C 21.5 13 25 16.8 25 23.5 L 25 43 L 18 43 L 18 25 C 18 20.2 15.8 18.5 12.5 18.5 C 9.2 18.5 7 20.5 7 25 L 7 43 L 0 43 Z" />
-                  </g>
-                  {/* t */}
-                  <g transform="translate(63.5, 0)">
-                    <path d="M 10.5 5 L 10.5 13 L 15 13 L 15 19 L 10.5 19 L 10.5 33 C 10.5 36.5 12 37.5 14 37.5 C 15 37.5 15.7 37.2 16.2 37 L 16.2 42.5 C 15 42.8 13.3 43 11.5 43 C 7 43 4.2 40.5 4.2 33 L 4.2 19 L 0 19 L 0 13 L 4.2 13 L 4.2 5 Z" />
-                  </g>
-                  {/* e */}
-                  <g transform="translate(81.5, 0)">
-                    <path d="M 15 13 C 6.72 13 0 19.72 0 28 C 0 36.28 6.72 43 15 43 C 21.5 43 27 38.5 29 32 L 21.5 32 C 20.2 34.5 17.8 36 15 36 C 10.58 36 7 32.42 7 28 L 29.5 28 C 29.8 26.5 30 25.2 30 24 C 30 17.5 25 13 15 13 Z M 7 23 C 7.5 19.5 10.5 16.5 15 16.5 C 19.5 16.5 22.5 19.5 23 23 L 7 23 Z" />
-                  </g>
-                  {/* l */}
-                  <g transform="translate(113.5, 0)">
-                    <path d="M 0 5 L 7 5 L 7 43 L 0 43 Z" />
-                  </g>
-                </g>
-                {/* Parenthesis ')' in Brand Orange */}
+              {/* Entel Brand SVG Logo: Iconic "e)" brand mark matching the official symbol */}
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 80" className="h-10 w-auto mr-2 shrink-0" aria-label="Entel Chile">
+                {/* Lowercase 'e' in Brand Blue */}
                 <path 
-                  d="M 127,10 A 24,24 0 0,1 127,42" 
+                  d="M 47,40 C 47,26 36,15 22,15 C 8,15 0,26 0,40 C 0,54 8,65 22,65 C 34,65 43,58 45,46 L 33,46 C 31,50 27,53 22,53 C 14.5,53 12,47 11.5,43 L 46.5,43 C 46.8,41.5 47,40.5 47,40 Z M 11.5,35 C 12,30 14.5,25 22,25 C 29.5,25 32,30 32.5,35 Z" 
+                  fill="#0046E2" 
+                />
+                {/* Parenthesis ')' in Brand Orange-Red */}
+                <path 
+                  d="M 54,18 A 24,24 0 0,1 54,62" 
                   fill="none" 
                   stroke="#FF5A00" 
-                  strokeWidth="5.5" 
+                  strokeWidth="10" 
                   strokeLinecap="round" 
                 />
               </svg>
@@ -81,7 +63,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-lg font-black tracking-tight text-neutral-9">UXR PLANNER <span className="text-entel-blue-500">MVP</span></h1>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-5 leading-none">Andino Design Framework</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-5 leading-none">Herramienta Research</p>
             </div>
           </div>
 
@@ -141,11 +123,11 @@ export default function App() {
                       <Sparkles size={12} />
                       AI-Powered Strategy
                     </div>
-                    <h2 className="text-4xl font-extrabold text-neutral-9 tracking-tight lg:text-5xl leading-tight">
-                      Transforma tus <span className="text-entel-blue-500">HU</span> en planes accionables.
+                    <h2 className="text-3xl font-extrabold text-neutral-9 tracking-tight lg:text-4xl leading-tight">
+                      Planifica tus <span className="text-entel-blue-500">HU</span>.
                     </h2>
-                    <p className="text-neutral-7 text-base lg:text-lg font-medium leading-relaxed">
-                      Ingresa tu historia de usuario y restricciones de tiempo. El sistema generará una propuesta estratégica de UX Research alineada con el modelo operativo oficial de Entel.
+                    <p className="text-neutral-6 text-xs lg:text-sm font-semibold leading-relaxed">
+                      Ingresa tu historia de usuario y plazos. El sistema generará una propuesta de UX Research alineada al modelo operativo de Entel. <span className="text-neutral-5 block mt-2 text-xs font-medium italic">Puedes adaptar o modificar el resultado a tu propio criterio según el contexto del proyecto; la base sugerida sigue siendo metodológicamente válida.</span>
                     </p>
 
                     {/* Desktop Guidance Checklist */}

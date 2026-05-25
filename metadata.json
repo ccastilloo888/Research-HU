@@ -2,5 +2,7 @@
   "name": "UXR Planner MVP",
   "description": "Professional tool for UX Researchers to generate strategic, prioritized research plans based on User Stories and time constraints.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
