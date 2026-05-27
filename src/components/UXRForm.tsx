@@ -182,7 +182,7 @@ export const UXRForm: React.FC<UXRFormProps> = ({ onSubmit, isLoading }) => {
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm font-semibold text-neutral-8">
             <Clock size={18} className="text-entel-blue-500" />
-            N° de Sprint Destino (Uso de Planificación)
+            Sprint Actual
           </label>
           <select
             className="w-full p-3 bg-neutral-1 border border-neutral-3 rounded-andino-medium focus:ring-4 focus:ring-entel-blue-50 focus:border-entel-blue-500 transition-all text-neutral-8 outline-none font-semibold cursor-pointer"
@@ -196,18 +196,7 @@ export const UXRForm: React.FC<UXRFormProps> = ({ onSubmit, isLoading }) => {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm font-semibold text-neutral-8">
-          <Layout size={18} className="text-entel-blue-500" />
-          Contexto del Proyecto
-        </label>
-        <textarea
-          className="w-full min-h-[100px] p-4 bg-neutral-1 border border-neutral-3 rounded-andino-medium focus:ring-4 focus:ring-entel-blue-50 focus:border-entel-blue-500 transition-all resize-none text-neutral-8 placeholder-neutral-5 outline-none font-sans"
-          placeholder="Ej: Es para el rediseño de la sección corporativa. Alta presión competitiva, queremos mejorar conversión antes del Q3."
-          value={formData.context}
-          onChange={(e) => setFormData({ ...formData, context: e.target.value })}
-        />
-      </div>
+
 
       <button
         type="submit"

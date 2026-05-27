@@ -4,14 +4,30 @@ import { UXRPlanResult } from './components/UXRPlanResult';
 import { ArtifactCatalog } from './components/ArtifactCatalog';
 import { generateUXRPlan } from './services/geminiService';
 import { UserInput, UXRPlanningResponse } from './types';
-import { Boxes, Sparkles, RefreshCcw, Search, BookOpen } from 'lucide-react';
+import { Boxes, Sparkles, RefreshCcw, Search, BookOpen, History, Trash2, Calendar, Layout } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+
+interface HistoryEntry {
+  id: string;
+  userStory: string;
+  squad: string;
+  timestamp: string;
+  plan: UXRPlanningResponse;
+}
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<UXRPlanningResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [currentTab, setCurrentTab] = useState<'planner' | 'catalog'>('planner');
+  const [currentTab, setCurrentTab] = useState<'planner' | 'catalog' | 'history'>('planner');
+  const [history, setHistory] = useState<HistoryEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem('uxr_planner_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
 
   const handleSubmit = async (input: UserInput) => {
     setIsLoading(true);
@@ -19,6 +35,28 @@ export default function App() {
     try {
       const plan = await generateUXRPlan(input);
       setResult(plan);
+      
+      // Save to history
+      const newEntry: HistoryEntry = {
+        id: Date.now().toString(),
+        userStory: input.userStory,
+        squad: input.squad,
+        timestamp: new Date().toLocaleString('es-CL', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        plan: plan
+      };
+
+      setHistory(prev => {
+        const updated = [newEntry, ...prev];
+        localStorage.setItem('uxr_planner_history', JSON.stringify(updated));
+        return updated;
+      });
+
       // Scroll to result
       setTimeout(() => {
         window.scrollTo({ top: 500, behavior: 'smooth' });
@@ -27,6 +65,30 @@ export default function App() {
       setError(err instanceof Error ? err.message : 'Error inesperado');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadHistoryItem = (entry: HistoryEntry) => {
+    setResult(entry.plan);
+    setCurrentTab('planner');
+    setTimeout(() => {
+      window.scrollTo({ top: 400, behavior: 'smooth' });
+    }, 100);
+  };
+
+  const deleteHistoryItem = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setHistory(prev => {
+      const updated = prev.filter(item => item.id !== id);
+      localStorage.setItem('uxr_planner_history', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const clearHistory = () => {
+    if (window.confirm('¿Estás seguro de que deseas vaciar todo el historial de consultas?')) {
+      setHistory([]);
+      localStorage.removeItem('uxr_planner_history');
     }
   };
 
@@ -68,26 +130,36 @@ export default function App() {
           </div>
 
           {/* Header Navigation Menu */}
-          <nav className="flex bg-neutral-1 p-1 rounded-andino-medium border border-neutral-2 shadow-xs w-full md:w-auto relative z-10">
+          <nav className="flex bg-neutral-1 p-1 rounded-andino-medium border border-neutral-2 shadow-xs w-full md:w-auto relative z-10 gap-1 overflow-x-auto">
             <button
               onClick={() => setCurrentTab('planner')}
-              className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-andino-small text-xs font-black transition-all cursor-pointer ${
+              className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-andino-small text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 currentTab === 'planner'
                   ? 'bg-neutral-0 text-entel-blue-500 shadow-xs'
                   : 'text-neutral-6 hover:text-neutral-9 hover:bg-neutral-2/50'
               }`}
             >
-              <Sparkles size={14} /> Gestor de HU
+              <Sparkles size={14} /> Generar Plan
             </button>
             <button
               onClick={() => setCurrentTab('catalog')}
-              className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-andino-small text-xs font-black transition-all cursor-pointer ${
+              className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-andino-small text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 currentTab === 'catalog'
                   ? 'bg-neutral-0 text-entel-blue-500 shadow-xs'
                   : 'text-neutral-6 hover:text-neutral-9 hover:bg-neutral-2/50'
               }`}
             >
-              <BookOpen size={14} /> Catálogo de Artefactos UXR
+              <BookOpen size={14} /> Listado de Artefactos
+            </button>
+            <button
+              onClick={() => setCurrentTab('history')}
+              className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-andino-small text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                currentTab === 'history'
+                  ? 'bg-neutral-0 text-entel-blue-500 shadow-xs'
+                  : 'text-neutral-6 hover:text-neutral-9 hover:bg-neutral-2/50'
+              }`}
+            >
+              <History size={14} /> Historial de Consultas
             </button>
           </nav>
 
@@ -181,7 +253,7 @@ export default function App() {
                 <UXRPlanResult plan={result} />
               )}
             </motion.div>
-          ) : (
+          ) : currentTab === 'catalog' ? (
             <motion.div 
               key="catalog"
               initial={{ opacity: 0, y: 15 }}
@@ -190,6 +262,134 @@ export default function App() {
               transition={{ duration: 0.2 }}
             >
               <ArtifactCatalog />
+            </motion.div>
+          ) : (
+            <motion.div 
+              key="history"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-6 text-left"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-neutral-2">
+                <div>
+                  <h2 className="text-2xl font-extrabold text-neutral-9 tracking-tight flex items-center gap-2">
+                    <History className="text-entel-blue-500" size={24} /> Historial de Consultas
+                  </h2>
+                  <p className="text-neutral-5 text-xs font-semibold mt-1">
+                    Historial de las planificaciones y procesamientos de historias de usuario (HU) realizados.
+                  </p>
+                </div>
+                {history.length > 0 && (
+                  <button
+                    onClick={clearHistory}
+                    className="self-start sm:self-auto flex items-center gap-2 px-3 py-1.5 text-error-base hover:bg-error-light/10 border border-error-base/25 rounded-andino-medium text-xs font-black transition-all cursor-pointer select-none"
+                  >
+                    <Trash2 size={14} /> Vaciar Historial
+                  </button>
+                )}
+              </div>
+
+              {history.length === 0 ? (
+                <div className="bg-neutral-0 border border-neutral-2 border-dashed rounded-andino-medium p-12 text-center space-y-4 max-w-xl mx-auto my-8">
+                  <div className="w-12 h-12 rounded-full bg-neutral-1 text-neutral-4 flex items-center justify-center mx-auto shadow-2xs">
+                    <History size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-neutral-8 text-base font-sans">Sin consultas registradas</h3>
+                    <p className="text-neutral-5 text-xs font-medium mt-1 leading-relaxed font-sans">
+                      Los planes de investigación UXR que vayas generando mediante el "Gestor de HU" se guardarán localmente en este listado para que puedas volver a consultarlos y cargarlos en cualquier momento.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setCurrentTab('planner')}
+                    className="inline-flex items-center gap-2 bg-entel-blue-500 hover:bg-entel-blue-600 text-neutral-0 px-4 py-2 rounded-andino-medium text-xs font-black transition-all cursor-pointer shadow-xs select-none"
+                  >
+                    <Sparkles size={14} /> Planificar Primera HU
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-black text-neutral-4 uppercase tracking-wider">
+                    <span>{history.length} {history.length === 1 ? 'consulta guardada' : 'consultas guardadas'}</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {history.map((item) => {
+                      const firstLine = item.userStory.split('\n')[0].trim();
+                      const displayName = firstLine.length > 100 ? firstLine.slice(0, 100) + '...' : firstLine;
+                      
+                      const complexityColors = {
+                        Alta: 'bg-rose-50 border-rose-200 text-rose-700',
+                        Media: 'bg-orange-50 border-orange-200 text-orange-700',
+                        Baja: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                      };
+
+                      return (
+                        <div 
+                          key={item.id}
+                          className="bg-neutral-0 border border-neutral-2 rounded-andino-medium p-5 hover:border-entel-blue-300 transition-all hover:shadow-xs group flex flex-col md:flex-row justify-between gap-6"
+                        >
+                          <div className="flex-1 space-y-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span className="bg-entel-blue-50 text-entel-blue-600 border border-entel-blue-100 rounded-andino-rounded px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide">
+                                Célula: {item.squad}
+                              </span>
+                              <span className="flex items-center gap-1 text-[11px] text-neutral-5 font-semibold">
+                                <Calendar size={12} className="shrink-0 text-neutral-4" />
+                                {item.timestamp}
+                              </span>
+                              <span className={`px-2 py-0.5 border rounded-andino-rounded text-[10px] font-black uppercase tracking-wide ${complexityColors[item.plan.strategicSummary.complexity] || complexityColors.Media}`}>
+                                Complejidad: {item.plan.strategicSummary.complexity}
+                              </span>
+                            </div>
+
+                            <div className="space-y-1">
+                              <h4 
+                                onClick={() => loadHistoryItem(item)}
+                                className="font-extrabold text-neutral-9 text-base group-hover:text-entel-blue-500 transition-colors cursor-pointer leading-snug"
+                              >
+                                {displayName}
+                              </h4>
+                              {item.userStory.length > displayName.length && (
+                                <p className="text-neutral-5 text-xs font-medium font-sans max-h-12 overflow-hidden text-ellipsis line-clamp-2">
+                                  {item.userStory.split('\n').slice(1).join(' ')}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-neutral-5 pt-2 border-t border-neutral-2/60">
+                              <span className="bg-neutral-1 px-2 py-1 rounded-andino-tiny text-[10px] text-neutral-6">
+                                ⏱ Estimación: <strong className="font-bold text-neutral-8">{item.plan.timeline.totalEstimated}</strong>
+                              </span>
+                              <span className="bg-neutral-1 px-2 py-1 rounded-andino-tiny text-[10px] text-neutral-6">
+                                🔧 <strong className="font-bold text-neutral-8">{item.plan.recommendedPlan.length}</strong> {item.plan.recommendedPlan.length === 1 ? 'artefacto sugerido' : 'artefactos sugeridos'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex md:flex-col items-center justify-end gap-3 shrink-0 border-t md:border-t-0 pt-4 md:pt-0 border-neutral-1">
+                            <button
+                              onClick={() => loadHistoryItem(item)}
+                              className="w-full md:flex-initial flex items-center justify-center gap-1.5 bg-entel-blue-500 hover:bg-entel-blue-600 text-neutral-0 px-4 py-2 rounded-andino-medium text-xs font-black transition-colors cursor-pointer shadow-3xs hover:shadow-2xs"
+                            >
+                              Ver Plan Sugerido
+                            </button>
+                            <button
+                              onClick={(e) => deleteHistoryItem(item.id, e)}
+                              className="md:w-full flex items-center justify-center gap-1 px-3 py-2 text-neutral-5 hover:text-error-base hover:bg-error-light/10 border border-transparent hover:border-error-base/20 rounded-andino-medium text-xs font-bold transition-all cursor-pointer"
+                              title="Eliminar consulta del historial"
+                            >
+                              <Trash2 size={14} /> <span className="md:hidden lg:inline text-[11px]">Eliminar</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -219,14 +419,13 @@ export default function App() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-neutral-2 py-12 px-6 bg-neutral-0">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2 opacity-65 font-black text-xs uppercase tracking-widest text-neutral-8">
-            <Boxes size={16} className="text-entel-blue-500" />
-            UXR Operating Model v1.0
+      <footer className="border-t border-neutral-2 py-4 px-6 bg-neutral-0">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold text-neutral-6">
+          <div>
+            herramienta para procesar Hu de forma rápida y simple. versión 0.0.1
           </div>
-          <div className="text-neutral-5 text-sm font-medium">
-            Construido con <span className="text-entel-orange-500">♥</span> sobre el Andino Design System
+          <div className="text-neutral-5 font-bold">
+            herramienta para Chapter Research
           </div>
         </div>
       </footer>
